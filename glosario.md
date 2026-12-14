@@ -80,5 +80,31 @@
 | Hallucination | Alucinación | Resultado incorrecto o no fundamentado. |
 | Sensitive Information Disclosure | Divulgación de información sensible | Exposición indebida de datos sensibles. |
 | Excessive Agency | Autonomía excesiva | Capacidades, permisos o autonomía mayores de los necesarios. |
+| Hyperparameter | Hiperparámetro | Configuración del modelo o entrenamiento, como learning rate o batch size. |
+| Activation | Activación | Valor calculado al procesar entradas en una capa, incluido un resultado intermedio. |
+| Gradient | Gradiente | Derivadas de la pérdida respecto a los parámetros; orientan su ajuste. |
+| Optimizer | Optimizador | Algoritmo que actualiza parámetros utilizando gradientes. |
+| SGD | Descenso de gradiente estocástico | Método que actualiza parámetros siguiendo la dirección negativa del gradiente. |
+| Learning Rate | Tasa de aprendizaje | Factor que controla la magnitud de las actualizaciones. |
+| MSE | Error cuadrático medio | Media de las diferencias al cuadrado entre predicciones y objetivos. |
+| Cross-Entropy | Entropía cruzada | Pérdida que compara una distribución predicha con los objetivos. |
+| Seed | Semilla | Valor inicial de un generador pseudoaleatorio; ayuda a reproducir experimentos. |
+| Epoch | Época | Pasada completa por los datos de entrenamiento. |
+| Batch / Batch Size | Lote / tamaño de lote | Grupo de ejemplos / número de ejemplos por grupo. |
+| Optimizer Step | Paso del optimizador | Actualización de parámetros mediante el optimizador. |
+| Validation Loss | Pérdida de validación | Pérdida sobre datos de validación sin actualizar parámetros. |
+| Training Loss | Pérdida de entrenamiento | Pérdida sobre los datos utilizados para entrenar. |
+| Underfitting | Subajuste | Incapacidad de aprender suficientemente los patrones de entrenamiento. |
+| Convergence / Divergence | Convergencia / divergencia | Aproximación a una solución estable / alejamiento inestable. |
+| NaN | No es un número | Resultado numérico no válido que puede aparecer por inestabilidad. |
+| Token ID | Identificador de token | Índice numérico de un token dentro del vocabulario. |
+| Embedding | Representación vectorial | Vector numérico asociado a una entrada o token. |
+| Query / Key / Value | Consulta / clave / valor | Proyecciones utilizadas para calcular la relevancia y combinar información. |
+| FFN | Red feed-forward | Transforma las representaciones de cada posición. |
+| Logit | Puntuación sin normalizar | Valor previo a convertir puntuaciones en una distribución de probabilidad. |
+| Softmax | Softmax | Función que convierte puntuaciones en probabilidades que suman 1. |
+| Causal Mask | Máscara causal | Restringe la atención a la propia posición y las anteriores. |
+| Normalization | Normalización | Controla la escala de las activaciones para favorecer estabilidad. |
+| Residual Connection | Conexión residual | Suma la entrada a su transformación y facilita el flujo de información y gradientes. |
 
 Glosario acumulativo. Se ampliará conforme avance el estudio.

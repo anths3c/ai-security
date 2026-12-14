@@ -87,3 +87,41 @@ Un detector obtiene un 99 % de aciertos en entrenamiento y un 55 % con datos nue
 
 ### ¿RLHF garantiza la seguridad de una aplicación de IA?
 <details><summary>Respuesta</summary>No. Es necesario evaluar el comportamiento y aplicar controles externos como permisos mínimos y validación de acciones.</details>
+
+## Entrenamiento y arquitectura Transformer — ampliación
+
+### ¿Qué diferencia hay entre parámetros, hiperparámetros y activaciones?
+<details><summary>Respuesta</summary>Los parámetros se aprenden durante el entrenamiento. Los hiperparámetros configuran el modelo o el entrenamiento. Las activaciones se calculan para cada entrada; pueden ser intermedias.</details>
+
+### Dos predicciones tienen el mismo MSE. ¿Por qué hace falta calcular los gradientes?
+<details><summary>Respuesta</summary>La pérdida cuantifica el error, pero el gradiente proporciona la dirección y sensibilidad local del cambio de ese error respecto a cada parámetro. El optimizador usa esa información para actualizar los parámetros.</details>
+
+### ¿Qué hace zero_grad y en qué se diferencia de backward y step?
+<details><summary>Respuesta</summary>zero_grad limpia gradientes acumulados, backward calcula gradientes y step aplica la actualización. zero_grad no reinicia pesos ni sesgos.</details>
+
+### ¿Qué riesgo tiene un learning rate demasiado alto y cómo compararlo con otro valor de forma justa?
+<details><summary>Respuesta</summary>Puede causar inestabilidad o divergencia. Mantener iguales los datos, los parámetros iniciales y los pasos; fijar una semilla puede ayudar a reproducir la inicialización.</details>
+
+### Tenemos 2.400 ejemplos, batch size 400 y 4 epochs. ¿Cuántas actualizaciones se realizan si hay un step por batch?
+<details><summary>Respuesta</summary>6 batches por época y 24 actualizaciones en total.</details>
+
+### La training loss disminuye y la validation loss aumenta. ¿Qué investigarías? ¿Actualizarías pesos con datos de validación?
+<details><summary>Respuesta</summary>Investigar el sobreajuste y la calidad de las particiones. La evaluación de validación no debe actualizar los parámetros con sus ejemplos.</details>
+
+### ¿En qué se diferencian Q, K y V dentro de la atención?
+<details><summary>Respuesta</summary>Se comparan consultas y claves para determinar pesos de atención; estos pesos se usan para combinar los valores.</details>
+
+### ¿Qué diferencia hay entre atención y FFN?
+<details><summary>Respuesta</summary>La atención mezcla información entre posiciones permitidas; la FFN transforma independientemente la representación de cada posición.</details>
+
+### ¿Por qué necesita una máscara causal un modelo que aprende a predecir tokens siguientes?
+<details><summary>Respuesta</summary>Para evitar que las representaciones de una posición consulten tokens futuros que contienen la respuesta objetivo.</details>
+
+### ¿Para qué sirven la normalización y las conexiones residuales?
+<details><summary>Respuesta</summary>La normalización controla la escala de activaciones. Las conexiones residuales proporcionan un camino directo para la información y los gradientes.</details>
+
+### Ordena: Softmax, bloques Transformer, tokenización, logits, embeddings, selección de token.
+<details><summary>Respuesta</summary>Tokenización, embeddings, bloques Transformer, logits, Softmax, selección de token (orden simplificado de salida).</details>
+
+### ¿Cómo cambia la entropía cruzada cuando aumenta la probabilidad del token objetivo?
+<details><summary>Respuesta</summary>Disminuye, ya que la pérdida de un objetivo único es el negativo del logaritmo de su probabilidad.</details>

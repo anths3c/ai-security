@@ -100,6 +100,38 @@ En un LLM causal, cada posición puede atender a las posiciones anteriores y a s
 
 Durante la generación autoregresiva, el modelo predice el siguiente token, lo añade a la secuencia y repite el proceso.
 
+### Query, Key y Value (Q, K, V)
+
+La atención utiliza proyecciones de las representaciones mediante matrices aprendidas. Una forma intuitiva de distinguirlas:
+
+| Elemento | Función |
+|---|---|
+| Query (Q) | Representación que se compara con las claves. |
+| Key (K) | Representación que permite calcular la relevancia de una posición para una consulta. |
+| Value (V) | Información que se combina utilizando los pesos de atención. |
+
+Se calculan puntuaciones comparando Q y K; se transforman en pesos de atención y se obtiene una combinación ponderada de V. Estas representaciones cambian con la entrada aunque las matrices aprendidas permanezcan fijas durante la inferencia.
+
+### Feed-forward, normalización y conexiones residuales
+
+La FFN aplica transformaciones aprendidas y normalmente no lineales de manera independiente a cada posición. A diferencia de la atención, no mezcla directamente posiciones distintas.
+
+La normalización (por ejemplo, LayerNorm) controla la escala de las activaciones internas y ayuda a estabilizar el entrenamiento. No consiste en normalizar directamente todos los pesos del modelo. Algunas normalizaciones poseen sus propios parámetros aprendidos.
+
+Una conexión residual proporciona un camino directo para la información. En forma simplificada, `salida = x + F(x)`, donde F transforma la entrada x. Facilita el flujo de información y gradientes en redes profundas. La ubicación exacta de la normalización y las conexiones varía según la arquitectura.
+
+### Logits, Softmax y Cross-Entropy
+
+Los logits son puntuaciones sin normalizar para las alternativas de salida. Softmax convierte esas puntuaciones en probabilidades no negativas cuya suma es 1.
+
+Orden simplificado de generación causal:
+
+`Token IDs → Embeddings → Bloques Transformer → Logits → Softmax → Selección del siguiente token`
+
+Softmax también puede aparecer dentro del mecanismo de atención con una finalidad distinta. La selección de un token puede ser determinista o mediante muestreo.
+
+La entropía cruzada (Cross-Entropy) es una función de pérdida habitual en la predicción del siguiente token. Con un objetivo de clase única y probabilidad p asignada al token objetivo, su contribución es `-ln(p)`. Cuanto mayor sea p, menor será la pérdida. A diferencia de MSE, se utiliza habitualmente con distribuciones de clases; ambas permiten calcular gradientes y optimizar parámetros.
+
 ### Transformer vs. Transformers
 
 | Término | Significado |
@@ -139,7 +171,10 @@ Embeddings -> representaciones vectoriales
 Transformer -> logits
        |
        v
-Probabilidades / predicción del siguiente token
+Softmax -> probabilidades
+       |
+       v
+Selección del siguiente token
 ```
 
 En entrenamiento, la predicción se compara con el objetivo mediante una función de pérdida y se calculan gradientes para actualizar los parámetros entrenables. En inferencia, se generan predicciones sin actualizar esos parámetros.
