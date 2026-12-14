@@ -1,8 +1,31 @@
-# Tensores, Transformers y Datasets
+# Fundamentos de ingeniería de LLMs
 
-Apuntes de consulta rápida sobre los fundamentos y herramientas de ingeniería de LLMs. Son explicaciones generales y ejemplos propios.
+Apuntes acumulativos de teoría sobre el entorno, los datos, el entrenamiento y la arquitectura de los modelos de lenguaje. Reúnen los fundamentos estudiados en los dos primeros módulos de formación, con explicaciones generales y ejemplos propios. Las prácticas y evidencias se mantienen separadas.
 
-## 1. Tensor
+## Índice
+
+1. [Herramientas del entorno](#1-herramientas-del-entorno)
+2. [Tensor](#2-tensor)
+3. [Dataset](#3-dataset)
+4. [Fundamentos del entrenamiento](#4-fundamentos-del-entrenamiento)
+5. [Transformer](#5-transformer)
+6. [Cómo encajan los conceptos](#6-cómo-encajan-los-conceptos)
+7. [Relación con AI Security](#7-relación-con-ai-security)
+8. [Preguntas de repaso](#8-preguntas-de-repaso)
+
+## 1. Herramientas del entorno
+
+| Herramienta | Función |
+|---|---|
+| Google Colab | Ejecutar notebooks de Python en un entorno remoto. |
+| PyTorch (torch) | Operaciones tensoriales, diferenciación automática y entrenamiento de redes neuronales. |
+| Hugging Face Hub | Plataforma para compartir modelos, datasets y aplicaciones. |
+| Transformers | Cargar modelos y tokenizadores, ejecutar inferencia y entrenar modelos. |
+| Datasets | Cargar y preparar conjuntos de datos. |
+| Accelerate | Facilitar el uso de CPU, GPU y entornos distribuidos. |
+| PEFT | Ajustar modelos eficientemente mediante técnicas como LoRA, entrenando una pequeña parte de los parámetros. |
+
+## 2. Tensor
 
 Un tensor es una estructura multidimensional que organiza valores numéricos. En Deep Learning se utiliza para representar entradas, pesos, activaciones, gradientes y resultados.
 
@@ -32,7 +55,7 @@ print(x * 2)    # Multiplica cada elemento por 2
 
 Un token puede representarse primero mediante un identificador entero. La capa de embeddings lo transforma en un vector de números reales. Un lote de secuencias de embeddings puede tener forma `(batch_size, sequence_length, hidden_size)`. Por ejemplo, (2, 4, 8) representa dos secuencias de cuatro posiciones con ocho valores por posición.
 
-## 2. Dataset
+## 3. Dataset
 
 Un dataset es un conjunto organizado de datos utilizado para entrenar, validar o evaluar un modelo. Puede contener texto, imágenes, audio, registros o datos tabulares.
 
@@ -78,7 +101,86 @@ print(dataset[0])
 
 Ejemplo ilustrativo de formato; dos registros no bastan para un entrenamiento o una evaluación válidos.
 
-## 3. Transformer
+## 4. Fundamentos del entrenamiento
+
+### Parámetros, hiperparámetros y activaciones
+
+| Concepto | Qué representa | Ejemplo |
+|---|---|---|
+| Parameter | Valor interno ajustado durante el entrenamiento. | Weight, bias. |
+| Hyperparameter | Configuración del modelo o del entrenamiento, normalmente elegida antes de entrenar. | Learning rate, batch size, número de épocas. |
+| Activation | Valor calculado al procesar una entrada en una capa. | Representación intermedia o salida numérica. |
+
+En una capa lineal con una entrada, la predicción se expresa como `ŷ = w*x + b`. El peso controla la pendiente y el sesgo permite desplazar la salida, incluso cuando la entrada es cero. En este contexto, bias no significa prejuicio algorítmico.
+
+Ejemplo independiente: con peso 3 y sesgo 2, la entrada 2 produce 8 y la entrada 5 produce 17. Durante la inferencia ordinaria cambian las activaciones, no los parámetros. PyTorch puede inicializar pesos y sesgos automáticamente antes de entrenar; inicializar no equivale a aprender.
+
+### Loss y gradient
+
+La **loss** cuantifica el error según el objetivo escogido. Para una regresión, MSE (Mean Squared Error) calcula la media de los errores al cuadrado:
+
+`MSE = media((predicción - objetivo)^2)`
+
+Si el objetivo es 10, las predicciones 8 y 12 tienen el mismo error cuadrático (4). La pérdida por sí sola no indica cómo ajustar un parámetro.
+
+El **gradient** reúne las derivadas de la pérdida respecto a los parámetros. Cada componente indica la dirección y sensibilidad local del cambio de la pérdida al variar un parámetro. Se calcula a partir de las entradas, los parámetros actuales y la función de pérdida. No es una predicción, ni una cantidad que el usuario elija.
+
+### Optimizer, SGD y learning rate
+
+El optimizador modifica los parámetros utilizando los gradientes. En SGD (Stochastic Gradient Descent) sin momentum ni otros términos adicionales:
+
+`w_nuevo = w_actual - learning_rate * gradiente_w`
+
+Un gradiente positivo implica disminuir ese peso y uno negativo, aumentarlo (con una tasa positiva). La magnitud del gradiente y el learning rate determinan el tamaño del ajuste.
+
+Ejemplo ilustrativo: peso actual 1, gradiente -4 y learning rate 0.1 producen un nuevo peso de 1.4.
+
+| Learning rate | Posible efecto |
+|---|---|
+| Muy bajo | Progreso lento; puede necesitar más actualizaciones. |
+| Adecuado | Descenso estable de la pérdida. |
+| Muy alto | Oscilaciones, divergencia y, eventualmente, valores Inf o NaN (Not a Number). |
+
+En PyTorch, el ciclo habitual de entrenamiento incluye:
+
+| Operación | Función |
+|---|---|
+| `optimizer.zero_grad()` | Limpia gradientes acumulados, no parámetros. |
+| Forward pass | Calcula las predicciones. |
+| Loss function | Calcula la pérdida. |
+| `loss.backward()` | Calcula los gradientes por diferenciación automática. |
+| `optimizer.step()` | Actualiza los parámetros. |
+
+El gradiente puede ser pequeño incluso lejos de una solución adecuada, y una pérdida baja en entrenamiento no garantiza generalización.
+
+### Reproducibilidad (seed)
+
+Una semilla fija permite reproducir la secuencia pseudoaleatoria utilizada, por ejemplo, al inicializar un modelo. Al comparar dos learning rates conviene partir de la misma inicialización y mantener constantes los datos y el número de pasos. Una llamada como `torch.manual_seed(123)` antes de crear cada modelo permite reproducir esa inicialización bajo condiciones equivalentes; una semilla no garantiza reproducibilidad absoluta entre versiones, dispositivos u operaciones no deterministas.
+
+### Epoch, batch, batch size y step
+
+- **Epoch:** una pasada completa por el conjunto de entrenamiento.
+- **Batch:** grupo de ejemplos procesados conjuntamente.
+- **Batch size:** número de ejemplos por lote.
+- **Step:** una actualización del optimizador.
+
+Ejemplo: con 1.200 ejemplos, batch size 300 y 3 épocas hay 4 lotes por época y 12 actualizaciones en total, suponiendo una actualización por lote. Con acumulación de gradientes, no necesariamente se realiza un step por cada batch.
+
+### Training loss y validation loss
+
+La pérdida de entrenamiento se calcula sobre los ejemplos utilizados para ajustar el modelo. La pérdida de validación se calcula sobre un conjunto separado, sin actualizar parámetros mediante esos datos. Permite comparar configuraciones y observar la generalización durante el desarrollo.
+
+| Patrón orientativo | Training loss | Validation loss |
+|---|---|---|
+| Buen ajuste | Baja | Baja |
+| Overfitting | Baja | Alta o creciente |
+| Underfitting | Alta | Alta |
+
+Una curva de pérdida muestra la evolución del objetivo durante el aprendizaje. Si el error de entrenamiento disminuye y el de validación aumenta, conviene investigar el sobreajuste. Los valores solo se comparan directamente cuando las funciones de pérdida y las condiciones son comparables.
+
+Consulta también [generalización y sobreajuste](fundamentos-ia.md#generalización-y-sobreajuste) y [particiones de datasets](#particiones).
+
+## 5. Transformer
 
 Un Transformer es una arquitectura de red neuronal que utiliza mecanismos de atención para procesar secuencias y obtener representaciones contextualizadas. Muchos LLMs utilizan variantes de esta arquitectura.
 
@@ -141,19 +243,7 @@ La entropía cruzada (Cross-Entropy) es una función de pérdida habitual en la 
 
 No es necesario implementar toda la arquitectura desde cero para utilizar un modelo preentrenado.
 
-## 4. Herramientas del entorno
-
-| Herramienta | Función |
-|---|---|
-| Google Colab | Ejecutar notebooks de Python en un entorno remoto. |
-| PyTorch (torch) | Operaciones tensoriales, diferenciación automática y entrenamiento de redes neuronales. |
-| Hugging Face Hub | Plataforma para compartir modelos, datasets y aplicaciones. |
-| Transformers | Cargar modelos y tokenizadores, ejecutar inferencia y entrenar modelos. |
-| Datasets | Cargar y preparar conjuntos de datos. |
-| Accelerate | Facilitar el uso de CPU, GPU y entornos distribuidos. |
-| PEFT | Ajustar modelos eficientemente mediante técnicas como LoRA, entrenando una pequeña parte de los parámetros. |
-
-## 5. Cómo encajan los conceptos
+## 6. Cómo encajan los conceptos
 
 ```text
 Dataset de texto
@@ -179,14 +269,14 @@ Selección del siguiente token
 
 En entrenamiento, la predicción se compara con el objetivo mediante una función de pérdida y se calculan gradientes para actualizar los parámetros entrenables. En inferencia, se generan predicciones sin actualizar esos parámetros.
 
-## 6. Relación con AI Security
+## 7. Relación con AI Security
 
 - **Data poisoning:** datos de entrenamiento manipulados que pueden alterar el comportamiento aprendido.
 - **Data leakage:** exposición de datos reservados o contaminación entre particiones de entrenamiento y evaluación, según el contexto.
 - **Prompt injection:** entradas no confiables que intentan alterar las instrucciones o el comportamiento de una aplicación LLM; no requiere modificar los pesos del modelo.
 - **Supply chain security:** revisar procedencia, licencias, dependencias y formatos de los modelos descargados.
 
-## 7. Preguntas de repaso
+## 8. Preguntas de repaso
 
 <details>
 <summary>¿Es una matriz un tensor?</summary>
@@ -221,6 +311,7 @@ En inferencia se obtienen predicciones sin actualizar pesos; en entrenamiento se
 ## Recursos de consulta
 
 - [PyTorch Tutorials](https://pytorch.org/tutorials/)
+- [PyTorch — Learn the Basics](https://pytorch.org/tutorials/beginner/basics/intro.html)
 - [Hugging Face Transformers](https://huggingface.co/docs/transformers/)
 - [Hugging Face Datasets](https://huggingface.co/docs/datasets/)
 - [Hugging Face LLM Course](https://huggingface.co/learn/llm-course/chapter1/1)
@@ -232,3 +323,4 @@ En inferencia se obtienen predicciones sin actualizar pesos; en entrenamiento se
 - [Large Language Models](llm.md)
 - [Machine Learning](machine-learning.md)
 - [Glosario](../glosario.md)
+- [Preguntas de repaso](../repaso.md)
