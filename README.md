@@ -10,7 +10,7 @@ Repositorio de formación en seguridad de sistemas de inteligencia artificial. A
 | [Machine Learning](apuntes/machine-learning.md) | Algoritmos, tipos de aprendizaje y ejemplos de seguridad. |
 | [Redes neuronales y Deep Learning](apuntes/deep-learning.md) | Arquitectura, pesos, inferencia y simulación NEURON-1. |
 | [Large Language Models](apuntes/llm.md) | Tokens, parámetros, preentrenamiento, Transformers, atención y RLHF. |
-| [Fundamentos de ingeniería de LLMs (módulos 01 y 02)](apuntes/tensores-transformers-datasets.md) | Entorno, tensores, datasets, entrenamiento, gradientes, SGD, learning rate y arquitectura Transformer. |
+| [Fundamentos de ingeniería de LLMs (módulos 01–03)](apuntes/tensores-transformers-datasets.md) | Entorno, tensores, datasets, entrenamiento, Transformer, carga segura, inferencia y evaluación. |
 | [Glosario](glosario.md) | Vocabulario técnico y definiciones. |
 | [Preguntas de repaso](repaso.md) | Preguntas y casos con soluciones desplegables. |
 
