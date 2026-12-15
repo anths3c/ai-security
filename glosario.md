@@ -106,5 +106,30 @@
 | Causal Mask | Máscara causal | Restringe la atención a la propia posición y las anteriores. |
 | Normalization | Normalización | Controla la escala de las activaciones para favorecer estabilidad. |
 | Residual Connection | Conexión residual | Suma la entrada a su transformación y facilita el flujo de información y gradientes. |
+| Model Card | Ficha del modelo | Documento que describe procedencia, licencia, usos, evaluaciones y limitaciones. |
+| Base Model | Modelo base | Modelo que ya ha recibido preentrenamiento. |
+| Instruct Model | Modelo ajustado a instrucciones | Modelo adaptado mediante entrenamiento adicional para seguir instrucciones. |
+| SFT | Ajuste fino supervisado | Entrenamiento con ejemplos de entradas y respuestas objetivo. |
+| DPO | Optimización directa de preferencias | Ajuste mediante pares de respuestas preferidas y rechazadas. |
+| Fine-Tuning | Ajuste fino | Entrenamiento adicional que adapta parámetros entrenables del modelo. |
+| Serialization / Deserialization | Serialización / deserialización | Conversión de datos en una representación almacenable y reconstrucción posterior. |
+| Pickle | Pickle | Formato de serialización de Python cuya deserialización de archivos no confiables puede ejecutar código. |
+| Safetensors | Safetensors | Formato de almacenamiento de tensores diseñado sin el mecanismo de ejecución de Pickle. |
+| Supply Chain Security | Seguridad de la cadena de suministro | Control de riesgos de procedencia, archivos y dependencias de modelos. |
+| Trust Remote Code | Confianza en código remoto | Control de la ejecución de código personalizado de repositorios al cargar modelos. |
+| Dropout | Desactivación aleatoria de activaciones | Técnica de regularización que enmascara activaciones durante el entrenamiento. |
+| Autograd | Diferenciación automática | Mecanismo que permite calcular gradientes de operaciones registradas. |
+| Evaluation Mode | Modo evaluación | Configuración del comportamiento de las capas mediante model.eval(). |
+| Inference Mode | Modo inferencia | Modo de PyTorch que desactiva el seguimiento de gradientes y reduce sobrecarga. |
+| Chat Template | Plantilla conversacional | Formato que adapta los mensajes y roles a la entrada esperada por el modelo. |
+| Attention Mask | Máscara de atención | Indica normalmente qué posiciones son tokens válidos y cuáles son relleno. |
+| Vocabulary Size | Tamaño del vocabulario | Número de tokens distintos del vocabulario del tokenizador. |
+| EOS | Fin de secuencia | Token especial que puede indicar el final de una generación. |
+| Greedy Decoding | Decodificación voraz | Selección del token con mayor puntuación procesada en cada paso. |
+| Sampling | Muestreo | Selección de tokens de acuerdo con una distribución de generación. |
+| Decoding | Decodificación | Conversión de identificadores de tokens en texto. |
+| Prompt Engineering | Ingeniería de prompts | Adaptación de instrucciones y contexto sin modificar parámetros del modelo. |
+| RAG | Generación aumentada por recuperación | Proporciona información recuperada de fuentes externas para generar respuestas. |
+| Latency | Latencia | Tiempo transcurrido para obtener una respuesta según los límites de medición. |
 
 Glosario acumulativo. Se ampliará conforme avance el estudio.

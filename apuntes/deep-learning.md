@@ -51,7 +51,7 @@ Donde x son las entradas, w los pesos, b el sesgo (bias) y f la función de acti
 
 Forward Propagation es el proceso de calcular las salidas de las capas sucesivas. También se realiza durante el entrenamiento. Como ampliación, Backpropagation permite calcular gradientes de la pérdida respecto a los parámetros para que un optimizador pueda ajustarlos.
 
-Para ampliar estos conceptos (gradientes, SGD, learning rate, activaciones, épocas y lotes), consulta [Fundamentos de ingeniería de LLMs](tensores-transformers-datasets.md#4-fundamentos-del-entrenamiento).
+Para ampliar estos conceptos (gradientes, SGD, learning rate, activaciones, épocas y lotes), consulta [Fundamentos de ingeniería de LLMs](llm-engineering/fundamentos-llm.md#4-fundamentos-del-entrenamiento).
 
 ## Deep Learning (DL)
 

@@ -125,3 +125,95 @@ Un detector obtiene un 99 % de aciertos en entrenamiento y un 55 % con datos nue
 
 ### ¿Cómo cambia la entropía cruzada cuando aumenta la probabilidad del token objetivo?
 <details><summary>Respuesta</summary>Disminuye, ya que la pérdida de un objetivo único es el negativo del logaritmo de su probabilidad.</details>
+
+## Fundamentos de ingeniería de LLMs — conceptos adicionales (módulos 01 y 02)
+
+### ¿Es una matriz un tensor?
+
+<details>
+<summary>Respuesta</summary>
+
+Sí. Es un tensor bidimensional.
+</details>
+
+### ¿Qué diferencia hay entre un token ID y un embedding?
+
+<details>
+<summary>Respuesta</summary>
+
+El ID identifica un token en el vocabulario; el embedding es su representación vectorial aprendida.
+</details>
+
+### ¿Qué diferencia hay entre Transformer y Transformers?
+
+<details>
+<summary>Respuesta</summary>
+
+El primero es una arquitectura neuronal; el segundo, una librería de software.
+</details>
+
+### ¿Por qué no se debe usar el test para ajustar el modelo?
+
+<details>
+<summary>Respuesta</summary>
+
+Porque dejaría de ser una evaluación independiente y podría sobreestimar su generalización.
+</details>
+
+### ¿Qué diferencia hay entre inferencia y entrenamiento?
+
+<details>
+<summary>Respuesta</summary>
+
+En inferencia se obtienen predicciones sin actualizar pesos; en entrenamiento se ajustan parámetros para reducir una función de pérdida.
+</details>
+
+## Descarga, inferencia y generación (módulo 03)
+
+### ¿Un Base Model está sin entrenar?
+
+<details>
+<summary>Respuesta</summary>
+
+No. Ya ha recibido preentrenamiento. Un modelo Instruct ha recibido además entrenamiento orientado al seguimiento de instrucciones.
+</details>
+
+### ¿Safetensors garantiza que no hay una backdoor en los pesos?
+
+<details>
+<summary>Respuesta</summary>
+
+No. Reduce riesgos asociados al formato de serialización, pero no demuestra la seguridad del comportamiento del modelo.
+</details>
+
+### ¿Por qué usar model.eval() e inference_mode() juntos?
+
+<details>
+<summary>Respuesta</summary>
+
+eval configura el comportamiento de las capas; inference_mode desactiva el seguimiento de gradientes para ahorrar recursos. Son independientes.
+</details>
+
+### ¿Qué devuelve un Chat Template con tokenize=False?
+
+<details>
+<summary>Respuesta</summary>
+
+Texto formateado. Todavía no son Token IDs ni embeddings.
+</details>
+
+### Un prompt tiene 60 tokens y max_new_tokens=30. ¿Cuál es la longitud máxima de la secuencia completa?
+
+<details>
+<summary>Respuesta</summary>
+
+90 tokens si se alcanza el límite y el contexto lo permite. La respuesta nueva ocupa como máximo 30.
+</details>
+
+### ¿Puede mejorar una respuesta al añadir contexto sin que el modelo aprenda nuevos parámetros?
+
+<details>
+<summary>Respuesta</summary>
+
+Sí. Cambian las entradas y las activaciones durante la inferencia, no necesariamente los parámetros.
+</details>
