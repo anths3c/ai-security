@@ -217,3 +217,101 @@ Texto formateado. Todavía no son Token IDs ni embeddings.
 
 Sí. Cambian las entradas y las activaciones durante la inferencia, no necesariamente los parámetros.
 </details>
+
+## Tokenización, generación y memoria (módulo 04)
+
+### ¿Por qué dos traducciones equivalentes pueden necesitar diferente número de tokens?
+
+<details>
+<summary>Respuesta</summary>
+
+El vocabulario y las reglas de segmentación pueden representar fragmentos de un idioma de forma más compacta; una comparación no basta para generalizar.
+</details>
+
+### ¿Qué diferencia existe entre Greedy Decoding y Sampling?
+
+<details>
+<summary>Respuesta</summary>
+
+Greedy selecciona el token mejor puntuado; Sampling extrae un candidato de una distribución. Ninguno garantiza exactitud.
+</details>
+
+### ¿Qué ocurre al reducir temperature con do_sample=True?
+
+<details>
+<summary>Respuesta</summary>
+
+La distribución se concentra en los tokens más probables; el comportamiento se aproxima a Greedy, pero sigue siendo muestreo.
+</details>
+
+### ¿Qué diferencia hay entre Top-p y Top-k?
+
+<details>
+<summary>Respuesta</summary>
+
+Top-p limita la masa acumulada de probabilidad; Top-k limita el número de candidatos.
+</details>
+
+### ¿Los parámetros de generación modifican los pesos?
+
+<details>
+<summary>Respuesta</summary>
+
+No en inferencia ordinaria; controlan la selección de tokens o la longitud.
+</details>
+
+### ¿Una seed garantiza resultados idénticos en cualquier entorno?
+
+<details>
+<summary>Respuesta</summary>
+
+No; facilita reproducibilidad bajo condiciones equivalentes.
+</details>
+
+### ¿Qué diferencia hay entre FP16 y BF16?
+
+<details>
+<summary>Respuesta</summary>
+
+Ambos usan 16 bits; BF16 tiene rango de exponentes similar a FP32 y menor precisión significativa que FP16.
+</details>
+
+### ¿Cuánto ocupan idealmente los pesos de un modelo 7B cuantizado a 4 bits?
+
+<details>
+<summary>Respuesta</summary>
+
+3,5 GB decimales; 7000000000 × 0,5 bytes, sin metadatos ni otros recursos.
+</details>
+
+### ¿Cuantizar significa eliminar parámetros?
+
+<details>
+<summary>Respuesta</summary>
+
+No necesariamente; se cambia la representación numérica con posibles errores de aproximación.
+</details>
+
+### ¿Qué guarda la KV Cache y por qué consume memoria?
+
+<details>
+<summary>Respuesta</summary>
+
+Representaciones Key y Value de tokens previos; se reutilizan para reducir cálculos y normalmente crecen con la secuencia.
+</details>
+
+### ¿Por qué la RAM real supera el tamaño ideal de los pesos?
+
+<details>
+<summary>Respuesta</summary>
+
+Por activaciones, KV Cache, buffers, librerías y sobrecostes, entre otros.
+</details>
+
+### Si los pesos permanecen fijos y aumenta el contexto, ¿por qué puede aumentar la memoria?
+
+<details>
+<summary>Respuesta</summary>
+
+Se procesan más tokens y normalmente crecen las activaciones y la KV Cache.
+</details>

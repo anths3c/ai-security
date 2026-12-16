@@ -18,7 +18,7 @@ Repositorio de formación en seguridad de sistemas de inteligencia artificial. A
 | Documento | Módulos estudiados | Contenido |
 |---|---|---|
 | [Fundamentos de ingeniería de LLMs](apuntes/llm-engineering/fundamentos-llm.md) | 01–02 | Entorno, tensores, datasets, entrenamiento y arquitectura Transformer. |
-| [Inferencia y generación](apuntes/llm-engineering/inferencia-generacion.md) | 03 | Carga segura, tokenización, generación, evaluación y latencia. |
+| [Inferencia y generación](apuntes/llm-engineering/inferencia-generacion.md) | 03–04 | Carga segura, tokenización, estrategias de generación, precisión, cuantización y memoria. |
 
 ### Repaso y consulta
 

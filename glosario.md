@@ -131,5 +131,17 @@
 | Prompt Engineering | Ingeniería de prompts | Adaptación de instrucciones y contexto sin modificar parámetros del modelo. |
 | RAG | Generación aumentada por recuperación | Proporciona información recuperada de fuentes externas para generar respuestas. |
 | Latency | Latencia | Tiempo transcurrido para obtener una respuesta según los límites de medición. |
+| Temperature | Temperatura | Escala los logits para controlar la concentración de probabilidades en muestreo. |
+| Top-p | Muestreo de núcleo | Restringe los candidatos mediante probabilidad acumulada. |
+| Top-k | Filtro de los k mejores | Limita los candidatos por rango de puntuación. |
+| Beam | Haz de búsqueda | Secuencia candidata mantenida durante búsqueda de generación. |
+| FP32 | Punto flotante de 32 bits | Formato de cuatro bytes por elemento. |
+| FP16 | Punto flotante de 16 bits | Formato de dos bytes, con menor rango que FP32. |
+| BF16 | Brain Floating Point | Formato de dos bytes, rango de exponentes similar a FP32 y menor precisión significativa que FP16. |
+| INT8 / INT4 | Entero de 8 / 4 bits | Representaciones de uno y medio byte por elemento, respectivamente, en almacenamiento ideal. |
+| Quantization | Cuantización | Aproximación de valores con menos bits, normalmente mediante escalas. |
+| KV Cache | Caché Key-Value | Almacena representaciones K y V de tokens anteriores para evitar recalcularlas. |
+| Overhead | Sobrecoste | Recursos adicionales para ejecutar operaciones, librerías y estructuras. |
+| Dtype | Tipo de dato | Formato numérico que determina representación y tamaño del elemento. |
 
 Glosario acumulativo. Se ampliará conforme avance el estudio.

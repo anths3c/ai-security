@@ -1,6 +1,6 @@
 # Inferencia y generación de LLMs
 
-Apuntes del módulo 03 sobre carga segura de modelos, inferencia y evaluación inicial de respuestas. Este documento queda preparado para incorporar la teoría de tokenización y generación del módulo 04 cuando se estudie, sin adelantar contenidos.
+Apuntes de los módulos 03 y 04 sobre carga segura, inferencia, tokenización, estrategias de generación, precisión numérica y memoria.
 
 ## Índice
 
@@ -12,6 +12,10 @@ Apuntes del módulo 03 sobre carga segura de modelos, inferencia y evaluación i
 6. [Chat Template y tokenización](#chat-template-y-tokenización)
 7. [Generación y decodificación](#generación-y-decodificación)
 8. [Prompt Engineering, fiabilidad y latencia](#prompt-engineering-fiabilidad-y-latencia)
+9. [Tokenización entre idiomas y ventana de contexto](#tokenización-entre-idiomas-y-ventana-de-contexto)
+10. [Estrategias de generación y parámetros](#estrategias-de-generación-y-parámetros)
+11. [Precisión numérica y cuantización](#precisión-numérica-y-cuantización)
+12. [Memoria durante la inferencia y KV Cache](#memoria-durante-la-inferencia-y-kv-cache)
 
 ## Model Card y procedencia
 
@@ -96,8 +100,63 @@ Una respuesta convincente puede ser incorrecta, incompleta o inventada. Para eva
 
 Latencia es el tiempo transcurrido para obtener una respuesta según los límites de medición definidos. `time.perf_counter()` proporciona un reloj monotónico de alta resolución para medir duraciones. Conviene delimitar qué se mide, registrar dispositivo y configuración, y evitar que pausas entre celdas contaminen la medida. Para comparar rendimiento también importan longitud de entrada y salida, descarga, calentamiento y repetición de pruebas.
 
+## Tokenización entre idiomas y ventana de contexto
+
+El vocabulario contiene tokens distintos; la ventana de contexto limita la longitud de la secuencia de entrada y salida. El espacio restante para generar depende de la entrada ya formateada, incluidos los tokens especiales. Por ejemplo, con un límite de 8192 posiciones y una entrada de 7000 tokens, quedan como máximo 1192 posiciones.
+
+En tokenizadores de subpalabras basados en bytes, fragmentos que incluyen un espacio inicial pueden tener un ID diferente al mismo texto sin espacio. En algunas representaciones, Ġ indica ese espacio y ciertos caracteres Unicode aparecen como símbolos de bytes intermedios. No significa que el texto se haya corrompido. La decodificación reconstruye el texto.
+
+La frecuencia de fragmentos durante la construcción del vocabulario puede influir en cuántos tokens necesita un idioma. Dos traducciones equivalentes pueden ocupar cantidades distintas. Comparar una sola pareja de frases no permite generalizar a todo un idioma. Contar tokens sin plantilla y contar tokens de un prompt formateado son mediciones diferentes.
+
+## Estrategias de generación y parámetros
+
+Con un solo haz y sin muestreo, Greedy Decoding selecciona el token de mayor puntuación procesada en cada paso. Sampling extrae un candidato según una distribución de probabilidad. El token más probable no garantiza una respuesta verdadera ni la mejor secuencia completa.
+
+| Parámetro | Efecto |
+|---|---|
+| do_sample | Activa o desactiva el muestreo. |
+| temperature | Divide los logits por una temperatura positiva antes de convertirlos en probabilidades. Una temperatura baja concentra la distribución; una alta la hace más uniforme. |
+| top_p | Conserva los candidatos mejor puntuados hasta alcanzar el umbral acumulado de probabilidad (Nucleus Sampling). |
+| top_k | Restringe los candidatos a los k mejor puntuados; en Transformers, 0 desactiva este filtro. |
+| num_beams | Número de haces de búsqueda; un haz sin muestreo permite Greedy Decoding. |
+| max_new_tokens | Límite de tokens nuevos. |
+
+Temperature, Top-p y Top-k se emplean en el muestreo ordinario y no modifican parámetros aprendidos. Con temperatura baja, Sampling puede parecerse a Greedy, pero no es idéntico. Por ejemplo, ante probabilidades 60 %, 25 %, 10 % y 5 %, Greedy elige el primer candidato; Top-p=0.85 conserva los dos primeros (caso ideal de suma exacta), y Top-k=2 selecciona dos candidatos por rango. Se renormaliza la distribución de los candidatos que quedan.
+
+Una semilla fija (torch.manual_seed) facilita reproducir el muestreo bajo condiciones equivalentes; no garantiza reproducibilidad entre dispositivos, versiones o implementaciones. Comparar estrategias requiere mantener fijos modelo, prompt, longitud y condiciones de ejecución. La latencia debe especificar qué operaciones incluye. La diversidad no equivale a calidad factual: para tareas defensivas que requieren consistencia puede ser razonable comenzar con Greedy y validar el resultado; Sampling permite explorar hipótesis, sin garantizar que sean correctas.
+
+## Precisión numérica y cuantización
+
+El dtype determina cómo se representan los valores y cuántos bits se requieren.
+
+| Formato | Bits | Bytes por elemento | Característica |
+|---|---:|---:|---|
+| FP32 | 32 | 4 | Mayor precisión que los formatos de 16 bits. |
+| FP16 | 16 | 2 | Menor rango y precisión que FP32. |
+| BF16 | 16 | 2 | Rango de exponentes similar a FP32, menor precisión significativa que FP16. |
+| INT8 | 8 | 1 | Representación entera de 8 bits. |
+| INT4 | 4 | 0.5 | Representación entera de 4 bits empaquetada. |
+
+La cuantización aproxima valores mediante representaciones de menos bits, generalmente con escalas y, según el método, otros metadatos. No equivale necesariamente a eliminar parámetros. Puede reducir almacenamiento y memoria, pero introducir errores numéricos; la velocidad y calidad dependen del método y del hardware. FP16 y BF16 son formatos de punto flotante de menor precisión; no equivalen automáticamente a aplicar cuantización entera.
+
+Tamaño ideal de los pesos = número de parámetros × bytes por parámetro. Ejemplo: un modelo de 4B ocuparía 16 GB en FP32, 8 GB en FP16 o BF16, 4 GB en INT8 y 2 GB en INT4 (unidades decimales). Los valores reales pueden incluir escalas, metadatos, capas sin cuantizar y otros costes. En PyTorch, numel() cuenta elementos y element_size() indica bytes por elemento. Sumar ambos productos sobre los parámetros estima su tamaño lógico; no mide RAM total ni identifica el dtype a partir de una media.
+
+## Memoria durante la inferencia y KV Cache
+
+La memoria de ejecución incluye pesos, activaciones, caché y sobrecostes (overhead), además de posibles buffers y asignaciones temporales.
+
+- Pesos: valores aprendidos, fijos en inferencia ordinaria.
+- Activaciones: resultados intermedios del procesamiento de entradas.
+- KV Cache: almacena las representaciones Key y Value de los tokens ya procesados en las capas de atención para reutilizarlas al generar nuevos tokens. Ahorra cálculos, pero normalmente crece con la longitud de la secuencia si no se limita la caché.
+- Overhead: memoria de librerías, estructuras, buffers y operaciones.
+
+Con los mismos pesos y precisión, un contexto más largo puede necesitar más memoria. Cuantizar los pesos no elimina las activaciones ni la caché, ni implica que estos componentes usen el mismo formato. El tamaño teórico de los pesos no basta para decidir si el modelo cabe en RAM o VRAM. No debe confundirse el tamaño del archivo descargado con la memoria total de ejecución.
+
 ## Recursos de consulta
 
+- [PyTorch — Tensor attributes](https://docs.pytorch.org/docs/stable/tensor_attributes.html)
+- [Hugging Face — Quantization](https://huggingface.co/docs/transformers/quantization/overview)
+- [Hugging Face — Text generation](https://huggingface.co/docs/transformers/main_classes/text_generation)
 - [PyTorch Tutorials](https://pytorch.org/tutorials/)
 - [Hugging Face Transformers](https://huggingface.co/docs/transformers/)
 - [Hugging Face LLM Course](https://huggingface.co/learn/llm-course/chapter1/1)
